@@ -29,7 +29,7 @@ bin/rails test
 `render.yaml` is a Render Blueprint: one web service ($7/month plan) and one Postgres database ($6/month plan).
 
 1. In Render, choose **New → Blueprint** and pick this repository.
-2. When asked for `RAILS_MASTER_KEY`, paste the contents of `config/master.key` (never commit that file).
+2. Render generates `SECRET_KEY_BASE` itself, so no master key is needed. The app keeps no encrypted credentials yet; when it needs secrets (mail provider keys), add them as Render environment variables.
 3. After the first deploy, point DNS for `turntrack.io` and `www.turntrack.io` at Render as shown on the service's Custom Domains page.
 
 Solid Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA`), and the Solid Queue, Cache and Cable tables live in the main database, so production needs only the one Postgres instance.

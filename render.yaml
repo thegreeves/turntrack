@@ -18,8 +18,8 @@ services:
         fromDatabase:
           name: turntrack-db
           property: connectionString
-      - key: RAILS_MASTER_KEY
-        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true
       - key: SOLID_QUEUE_IN_PUMA
         value: "true"
       - key: WEB_CONCURRENCY

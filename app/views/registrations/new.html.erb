@@ -1,0 +1,47 @@
+<% content_for :title, "Create your account" %>
+<div class="mx-auto max-w-md">
+  <h1 class="text-2xl font-bold tracking-tight">Create your TurnTrack account</h1>
+  <p class="mt-1 text-sm text-slate-500">Already have one? <%= link_to "Sign in", new_session_path, class: "font-medium text-brand-700 hover:underline" %></p>
+
+  <%= form_with model: @registration, scope: :registration, url: registration_path, class: "mt-8 space-y-5" do |form| %>
+    <%= render "shared/form_errors", model: @registration %>
+
+    <fieldset>
+      <legend class="field-label">I am a…</legend>
+      <div class="mt-2 grid grid-cols-2 gap-3">
+        <% [ [ "host", "Host", "I own or manage rentals" ], [ "cleaning", "Cleaner", "I run or work for a cleaning business" ] ].each do |value, title, hint| %>
+          <label class="flex cursor-pointer flex-col rounded-lg border border-slate-300 bg-white p-3 has-[:checked]:border-brand-500 has-[:checked]:ring-2 has-[:checked]:ring-brand-100">
+            <%= form.radio_button :kind, value, class: "sr-only" %>
+            <span class="font-semibold"><%= title %></span>
+            <span class="text-xs text-slate-500"><%= hint %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= form.label :name, "Your name", class: "field-label" %>
+      <%= form.text_field :name, required: true, autocomplete: "name", class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :organization_name, "Business or account name", class: "field-label" %>
+      <%= form.text_field :organization_name, required: true, placeholder: "e.g. Lakeside Rentals or Sparkle Cleaning Co.", class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :email_address, "Email", class: "field-label" %>
+      <%= form.email_field :email_address, required: true, autocomplete: "username", class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :password, class: "field-label" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8, maxlength: 72, class: "field-input" %>
+      <p class="mt-1 text-xs text-slate-500">At least 8 characters.</p>
+    </div>
+    <div>
+      <%= form.label :time_zone, class: "field-label" %>
+      <%= form.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones, {}, class: "field-input" %>
+    </div>
+
+    <%= form.submit "Create account", class: "btn-primary w-full" %>
+    <p class="text-center text-xs text-slate-500">Cleaners joining an existing team: ask your business owner for an invite link (coming soon).</p>
+  <% end %>
+</div>

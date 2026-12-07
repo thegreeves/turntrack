@@ -1,0 +1,9 @@
+lakeside:
+  name: Lakeside Rentals
+  kind: host
+  time_zone: Eastern Time (US & Canada)
+
+sparkle:
+  name: Sparkle Cleaning Co.
+  kind: cleaning
+  time_zone: Eastern Time (US & Canada)

@@ -1,0 +1,22 @@
+<% password_digest = BCrypt::Password.create("password") %>
+
+host_owner:
+  name: Hannah Host
+  email_address: host@example.com
+  password_digest: <%= password_digest %>
+  organization: lakeside
+  role: owner
+
+cleaning_owner:
+  name: Carla Owner
+  email_address: owner@sparkle.example.com
+  password_digest: <%= password_digest %>
+  organization: sparkle
+  role: owner
+
+cleaner:
+  name: Cody Cleaner
+  email_address: cody@sparkle.example.com
+  password_digest: <%= password_digest %>
+  organization: sparkle
+  role: cleaner

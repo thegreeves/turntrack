@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #ecfdf7;
+  --color-brand-100: #d1faec;
+  --color-brand-500: #10a37a;
+  --color-brand-600: #0b8a67;
+  --color-brand-700: #0a6e53;
+  --color-brand-900: #063d2f;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition cursor-pointer;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-secondary {
+  @apply btn bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50;
+}
+@utility field-label {
+  @apply block text-sm font-medium text-slate-700;
+}
+@utility field-input {
+  @apply mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100;
+}
+@utility card {
+  @apply rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200;
+}

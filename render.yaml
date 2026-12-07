@@ -1,0 +1,35 @@
+# Render Blueprint for TurnTrack: https://render.com/docs/blueprint-spec
+# One web service (Rails + Puma, with Solid Queue running inside Puma) and one Postgres database.
+services:
+  - type: web
+    name: turntrack
+    runtime: ruby
+    plan: 0.5c-512mb
+    buildCommand: bundle install && bin/rails assets:precompile && bin/rails assets:clean
+    preDeployCommand: bin/rails db:migrate
+    startCommand: bundle exec puma -C config/puma.rb
+    healthCheckPath: /up
+    autoDeployTrigger: commit
+    domains:
+      - turntrack.io
+      - www.turntrack.io
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: turntrack-db
+          property: connectionString
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: SOLID_QUEUE_IN_PUMA
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: APP_HOST
+        value: turntrack.io
+
+databases:
+  - name: turntrack-db
+    plan: 0.1c-256mb
+    postgresMajorVersion: "17"
+    databaseName: turntrack
+    user: turntrack

@@ -1,0 +1,27 @@
+<section class="py-10 text-center sm:py-20">
+  <p class="text-sm font-semibold uppercase tracking-widest text-brand-600">For short-term rental hosts and cleaners</p>
+  <h1 class="mx-auto mt-3 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">Every turnover cleaning, on track.</h1>
+  <p class="mx-auto mt-5 max-w-xl text-lg text-slate-600">
+    Connect your Airbnb calendar, and TurnTrack turns every checkout into a cleaning job.
+    Assign it to your cleaners, and they see what's coming up in a list or on a calendar.
+  </p>
+  <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+    <%= link_to "I'm a host", new_registration_path(kind: "host"), class: "btn-primary px-6 py-3 text-base" %>
+    <%= link_to "I'm a cleaner", new_registration_path(kind: "cleaning"), class: "btn-secondary px-6 py-3 text-base" %>
+  </div>
+</section>
+
+<section class="grid gap-4 sm:grid-cols-3">
+  <div class="card">
+    <h2 class="font-semibold">Calendar sync</h2>
+    <p class="mt-1 text-sm text-slate-600">Paste your Airbnb iCal link. Bookings come in automatically, every 30 minutes.</p>
+  </div>
+  <div class="card">
+    <h2 class="font-semibold">Assign cleaners</h2>
+    <p class="mt-1 text-sm text-slate-600">Pick a cleaning business for each property, and see who's on every turnover.</p>
+  </div>
+  <div class="card">
+    <h2 class="font-semibold">Built for phones</h2>
+    <p class="mt-1 text-sm text-slate-600">Cleaners see upcoming jobs by day or by month, and mark them done on site.</p>
+  </div>
+</section>

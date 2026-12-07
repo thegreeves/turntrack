@@ -1,0 +1,22 @@
+<% content_for :title, "Dashboard" %>
+<div class="flex flex-col gap-1">
+  <p class="text-sm text-slate-500"><%= current_organization.name %> · <%= current_user.owner? ? "Business owner" : "Cleaner" %></p>
+  <h1 class="text-2xl font-bold tracking-tight">Hi <%= current_user.first_name %></h1>
+</div>
+
+<div class="mt-8 grid gap-4 sm:grid-cols-3">
+  <div class="card"><p class="text-sm text-slate-500">Today</p><p class="mt-1 text-3xl font-bold">0</p></div>
+  <div class="card"><p class="text-sm text-slate-500">This week</p><p class="mt-1 text-3xl font-bold">0</p></div>
+  <div class="card"><p class="text-sm text-slate-500"><%= current_user.owner? ? "Hosts you work with" : "Properties" %></p><p class="mt-1 text-3xl font-bold">0</p></div>
+</div>
+
+<div class="card mt-6 text-center">
+  <h2 class="text-lg font-semibold">No turnovers yet</h2>
+  <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">
+    <% if current_user.owner? %>
+      Once a host invites your business, their upcoming cleanings show up here, in a list and on a calendar.
+    <% else %>
+      Turnovers assigned to you will show up here.
+    <% end %>
+  </p>
+</div>

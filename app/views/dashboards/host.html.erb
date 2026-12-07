@@ -1,0 +1,19 @@
+<% content_for :title, "Dashboard" %>
+<div class="flex flex-col gap-1">
+  <p class="text-sm text-slate-500"><%= current_organization.name %> · Host</p>
+  <h1 class="text-2xl font-bold tracking-tight">Hi <%= current_user.first_name %></h1>
+</div>
+
+<div class="mt-8 grid gap-4 sm:grid-cols-3">
+  <div class="card"><p class="text-sm text-slate-500">Properties</p><p class="mt-1 text-3xl font-bold">0</p></div>
+  <div class="card"><p class="text-sm text-slate-500">Turnovers in the next 14 days</p><p class="mt-1 text-3xl font-bold">0</p></div>
+  <div class="card"><p class="text-sm text-slate-500">Unassigned</p><p class="mt-1 text-3xl font-bold">0</p></div>
+</div>
+
+<div class="card mt-6 text-center">
+  <h2 class="text-lg font-semibold">Add your first property</h2>
+  <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">
+    Next step: add a property and paste its Airbnb calendar link. TurnTrack will build a cleaning job for every checkout.
+  </p>
+  <span class="btn-secondary mt-4 cursor-not-allowed opacity-60">Add property · coming in the next update</span>
+</div>

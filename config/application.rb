@@ -23,5 +23,12 @@ module Turntrack
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Active Record encryption (iCal URLs and property access notes). Production keys
+    # come from environment variables that the Render Blueprint generates.
+    dev_key = ->(name) { Rails.env.production? ? nil : "turntrack-#{Rails.env}-#{name}-not-secret" }
+    config.active_record.encryption.primary_key = ENV.fetch("AR_ENCRYPTION_PRIMARY_KEY") { dev_key.("primary") }
+    config.active_record.encryption.deterministic_key = ENV.fetch("AR_ENCRYPTION_DETERMINISTIC_KEY") { dev_key.("deterministic") }
+    config.active_record.encryption.key_derivation_salt = ENV.fetch("AR_ENCRYPTION_KEY_DERIVATION_SALT") { dev_key.("salt") }
   end
 end

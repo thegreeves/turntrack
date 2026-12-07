@@ -14,3 +14,14 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+class CalendarSync
+  # Test helper: make every CalendarSync use a canned response instead of HTTP.
+  def self.stub_any_instance_fetch(response)
+    original = instance_method(:http_fetch)
+    define_method(:http_fetch) { |*_args| response }
+    yield
+  ensure
+    define_method(:http_fetch, original)
+  end
+end

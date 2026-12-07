@@ -1,0 +1,4 @@
+cottage_airbnb:
+  property: cottage
+  source: airbnb
+  url: https://www.airbnb.com/calendar/ical/123.ics?s=abc

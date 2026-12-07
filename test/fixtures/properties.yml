@@ -1,0 +1,8 @@
+cottage:
+  organization: lakeside
+  name: Lakeside Cottage
+  address: 12 Shore Rd
+  time_zone: Eastern Time (US & Canada)
+  checkout_time: "11:00"
+  checkin_time: "15:00"
+  color: emerald

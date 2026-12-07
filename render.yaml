@@ -20,6 +20,12 @@ services:
           property: connectionString
       - key: SECRET_KEY_BASE
         generateValue: true
+      - key: AR_ENCRYPTION_PRIMARY_KEY
+        generateValue: true
+      - key: AR_ENCRYPTION_DETERMINISTIC_KEY
+        generateValue: true
+      - key: AR_ENCRYPTION_KEY_DERIVATION_SALT
+        generateValue: true
       - key: SOLID_QUEUE_IN_PUMA
         value: "true"
       - key: WEB_CONCURRENCY

@@ -32,4 +32,10 @@ bin/rails test
 2. Render generates `SECRET_KEY_BASE` itself, so no master key is needed. The app keeps no encrypted credentials yet; when it needs secrets (mail provider keys), add them as Render environment variables.
 3. After the first deploy, point DNS for `turntrack.io` and `www.turntrack.io` at Render as shown on the service's Custom Domains page.
 
+The Blueprint also generates the three Active Record encryption keys (`AR_ENCRYPTION_*`), which protect iCal links and access notes. Never change them after the first deploy, or saved calendar links can no longer be read.
+
+## Calendar sync
+
+`SyncAllCalendarFeedsJob` runs every 30 minutes (`config/recurring.yml`) and queues `SyncCalendarFeedJob` for each feed. `CalendarSync` fetches and parses the iCal feed into bookings; `TurnoverReconciler` turns each reserved checkout into a turnover, flags same-day turnovers, moves turnovers whose dates changed, and cancels (never deletes) ones whose booking disappeared. Hosts can also press **Sync now** on a property.
+
 Solid Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA`), and the Solid Queue, Cache and Cable tables live in the main database, so production needs only the one Postgres instance.

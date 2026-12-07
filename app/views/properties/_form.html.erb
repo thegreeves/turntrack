@@ -1,0 +1,67 @@
+<%= form_with model: property, class: "space-y-5" do |form| %>
+  <%= render "shared/form_errors", model: property %>
+
+  <div>
+    <%= form.label :name, "Property name", class: "field-label" %>
+    <%= form.text_field :name, required: true, placeholder: "e.g. Lakeside Cottage", class: "field-input" %>
+  </div>
+  <div>
+    <%= form.label :address, class: "field-label" %>
+    <%= form.text_field :address, autocomplete: "street-address", class: "field-input" %>
+  </div>
+
+  <% if property.new_record? %>
+    <div class="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+      <%= form.label :calendar_url, "Airbnb calendar link (optional)", class: "field-label" %>
+      <%= form.url_field :calendar_url, placeholder: "https://www.airbnb.com/calendar/ical/…", class: "field-input" %>
+      <%= form.hidden_field :calendar_source, value: "airbnb" %>
+      <details class="mt-2 text-sm text-slate-600">
+        <summary class="cursor-pointer font-medium text-brand-700">Where do I find this?</summary>
+        <ol class="mt-2 list-decimal space-y-1 pl-5">
+          <li>In Airbnb, open the listing's <strong>Calendar</strong>, then <strong>Availability</strong>.</li>
+          <li>Under <strong>Connect calendars</strong>, choose <strong>Export calendar</strong>.</li>
+          <li>Copy the link and paste it here.</li>
+        </ol>
+      </details>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= form.label :checkout_time, "Checkout time", class: "field-label" %>
+      <%= form.time_field :checkout_time, value: property.checkout_time&.strftime("%H:%M") || "11:00", class: "field-input" %>
+    </div>
+    <div>
+      <%= form.label :checkin_time, "Check-in time", class: "field-label" %>
+      <%= form.time_field :checkin_time, value: property.checkin_time&.strftime("%H:%M") || "15:00", class: "field-input" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :time_zone, class: "field-label" %>
+    <%= form.time_zone_select :time_zone, ActiveSupport::TimeZone.us_zones, {}, class: "field-input" %>
+  </div>
+
+  <div>
+    <%= form.label :access_notes, "Access notes for cleaners", class: "field-label" %>
+    <%= form.text_area :access_notes, rows: 3, placeholder: "Lockbox code, parking, where the supplies are…", class: "field-input" %>
+    <p class="mt-1 text-xs text-slate-500">Stored encrypted. Only your assigned cleaners will see this.</p>
+  </div>
+
+  <fieldset>
+    <legend class="field-label">Color on the calendar</legend>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <% Property::COLORS.each do |color| %>
+        <label class="cursor-pointer rounded-full p-1 ring-2 ring-transparent has-[:checked]:ring-slate-900">
+          <%= form.radio_button :color, color, class: "sr-only" %>
+          <span class="block h-6 w-6 rounded-full <%= ApplicationHelper::PROPERTY_DOT[color] %>" title="<%= color.humanize %>"></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="flex gap-3">
+    <%= form.submit (property.new_record? ? "Add property" : "Save"), class: "btn-primary" %>
+    <%= link_to "Cancel", (property.persisted? ? property : properties_path), class: "btn-secondary" %>
+  </div>
+<% end %>

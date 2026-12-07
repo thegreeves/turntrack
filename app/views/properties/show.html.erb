@@ -1,0 +1,75 @@
+<% content_for :title, @property.name %>
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <%= link_to "← Properties", properties_path, class: "text-sm text-slate-500 hover:text-slate-800" %>
+    <div class="mt-1 flex items-center gap-2">
+      <%= property_dot(@property, size: "h-3 w-3") %>
+      <h1 class="text-2xl font-bold tracking-tight"><%= @property.name %></h1>
+    </div>
+    <% if @property.address.present? %><p class="text-sm text-slate-500"><%= @property.address %></p><% end %>
+  </div>
+  <%= link_to "Edit", edit_property_path(@property), class: "btn-secondary" if policy(@property).update? %>
+</div>
+
+<div class="mt-8 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    <h2 class="mb-3 text-lg font-semibold">Upcoming turnovers</h2>
+    <% if @turnovers.any? %>
+      <%= render "turnovers/list", turnovers: @turnovers %>
+    <% else %>
+      <div class="card text-center text-sm text-slate-600">
+        <%= @feeds.any? ? "No upcoming checkouts on the calendar." : "Connect a calendar to see turnovers." %>
+      </div>
+    <% end %>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="card">
+      <h2 class="font-semibold">Details</h2>
+      <dl class="mt-3 space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="text-slate-500">Checkout</dt><dd><%= @property.checkout_time.strftime("%-l:%M %p") %></dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Check-in</dt><dd><%= @property.checkin_time.strftime("%-l:%M %p") %></dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Time zone</dt><dd><%= @property.time_zone.sub(/ \(US & Canada\)/, "") %></dd></div>
+      </dl>
+      <% if @property.access_notes.present? %>
+        <h3 class="mt-4 text-sm font-medium text-slate-500">Access notes</h3>
+        <p class="mt-1 whitespace-pre-line text-sm"><%= @property.access_notes %></p>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="font-semibold">Calendars</h2>
+      <ul class="mt-3 space-y-3">
+        <% @feeds.each do |feed| %>
+          <li class="rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium"><%= feed.source_label %></span>
+              <% if feed.healthy? %>
+                <span class="text-xs font-medium text-emerald-700">Synced <%= time_ago_or_never(feed.last_synced_at) %></span>
+              <% else %>
+                <span class="text-xs font-medium text-red-700">Sync failed</span>
+              <% end %>
+            </div>
+            <% unless feed.healthy? %><p class="mt-1 text-xs text-red-700"><%= feed.last_error %></p><% end %>
+            <div class="mt-2 flex gap-2">
+              <%= button_to "Sync now", sync_calendar_feed_path(feed), class: "btn-secondary !px-3 !py-1.5 !text-xs" %>
+              <%= button_to "Remove", calendar_feed_path(feed), method: :delete, class: "btn-secondary !px-3 !py-1.5 !text-xs text-red-700",
+                    form: { data: { turbo_confirm: "Remove this calendar? Its bookings and turnovers will be removed too." } } if policy(feed).destroy? %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+
+      <% if policy(@property).update? %>
+        <%= form_with model: [ @property, CalendarFeed.new ], class: "mt-4 space-y-2" do |form| %>
+          <%= form.label :url, (@feeds.any? ? "Add another calendar" : "Connect your Airbnb calendar"), class: "field-label" %>
+          <%= form.url_field :url, required: true, placeholder: "https://www.airbnb.com/calendar/ical/…", class: "field-input" %>
+          <div class="flex gap-2">
+            <%= form.select :source, [ [ "Airbnb", "airbnb" ], [ "Vrbo", "vrbo" ], [ "Booking.com", "booking_com" ], [ "Other", "other" ] ], {}, class: "field-input !mt-0 !w-auto" %>
+            <%= form.submit "Connect", class: "btn-primary" %>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,8 @@
+<% turnovers.group_by(&:date).each do |date, day_turnovers| %>
+  <div class="mt-5 first:mt-0">
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><%= day_label(date) %></h3>
+    <ul class="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+      <%= render partial: "turnovers/turnover", collection: day_turnovers %>
+    </ul>
+  </div>
+<% end %>

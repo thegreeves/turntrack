@@ -10,9 +10,42 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_170744) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_171133) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "bookings", force: :cascade do |t|
+    t.bigint "property_id", null: false
+    t.bigint "calendar_feed_id", null: false
+    t.string "uid", null: false
+    t.date "check_in", null: false
+    t.date "check_out", null: false
+    t.string "status", default: "reserved", null: false
+    t.string "summary"
+    t.datetime "last_seen_at"
+    t.jsonb "raw", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_feed_id", "uid"], name: "index_bookings_on_calendar_feed_id_and_uid", unique: true
+    t.index ["calendar_feed_id"], name: "index_bookings_on_calendar_feed_id"
+    t.index ["property_id", "check_out"], name: "index_bookings_on_property_id_and_check_out"
+    t.index ["property_id"], name: "index_bookings_on_property_id"
+  end
+
+  create_table "calendar_feeds", force: :cascade do |t|
+    t.bigint "property_id", null: false
+    t.string "source", default: "airbnb", null: false
+    t.text "url", null: false
+    t.datetime "last_synced_at"
+    t.string "last_status"
+    t.text "last_error"
+    t.integer "failure_count", default: 0, null: false
+    t.string "etag"
+    t.string "last_modified"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["property_id"], name: "index_calendar_feeds_on_property_id"
+  end
 
   create_table "organizations", force: :cascade do |t|
     t.string "name", null: false
@@ -20,6 +53,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170744) do
     t.string "time_zone", default: "Eastern Time (US & Canada)", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "properties", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "name", null: false
+    t.string "address"
+    t.string "time_zone", null: false
+    t.time "checkout_time", default: "2000-01-01 11:00:00", null: false
+    t.time "checkin_time", default: "2000-01-01 15:00:00", null: false
+    t.text "access_notes"
+    t.bigint "default_cleaning_org_id"
+    t.string "color", default: "emerald", null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["default_cleaning_org_id"], name: "index_properties_on_default_cleaning_org_id"
+    t.index ["organization_id"], name: "index_properties_on_organization_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -201,6 +251,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170744) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "turnover_events", force: :cascade do |t|
+    t.bigint "turnover_id", null: false
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["turnover_id"], name: "index_turnover_events_on_turnover_id"
+    t.index ["user_id"], name: "index_turnover_events_on_user_id"
+  end
+
+  create_table "turnovers", force: :cascade do |t|
+    t.bigint "property_id", null: false
+    t.bigint "departing_booking_id", null: false
+    t.bigint "arriving_booking_id"
+    t.date "date", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.boolean "same_day", default: false, null: false
+    t.bigint "cleaning_org_id"
+    t.bigint "assignee_id"
+    t.string "status", default: "unassigned", null: false
+    t.text "notes"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["arriving_booking_id"], name: "index_turnovers_on_arriving_booking_id"
+    t.index ["assignee_id"], name: "index_turnovers_on_assignee_id"
+    t.index ["cleaning_org_id", "date"], name: "index_turnovers_on_cleaning_org_id_and_date"
+    t.index ["cleaning_org_id"], name: "index_turnovers_on_cleaning_org_id"
+    t.index ["departing_booking_id"], name: "index_turnovers_on_departing_booking_id", unique: true
+    t.index ["property_id", "date"], name: "index_turnovers_on_property_id_and_date"
+    t.index ["property_id"], name: "index_turnovers_on_property_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email_address", null: false
     t.string "password_digest", null: false
@@ -214,6 +299,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170744) do
     t.index ["organization_id"], name: "index_users_on_organization_id"
   end
 
+  add_foreign_key "bookings", "calendar_feeds"
+  add_foreign_key "bookings", "properties"
+  add_foreign_key "calendar_feeds", "properties"
+  add_foreign_key "properties", "organizations"
+  add_foreign_key "properties", "organizations", column: "default_cleaning_org_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -223,5 +313,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170744) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "turnover_events", "turnovers"
+  add_foreign_key "turnover_events", "users"
+  add_foreign_key "turnovers", "bookings", column: "arriving_booking_id"
+  add_foreign_key "turnovers", "bookings", column: "departing_booking_id"
+  add_foreign_key "turnovers", "organizations", column: "cleaning_org_id"
+  add_foreign_key "turnovers", "properties"
+  add_foreign_key "turnovers", "users", column: "assignee_id"
   add_foreign_key "users", "organizations"
 end

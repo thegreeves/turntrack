@@ -1,0 +1,41 @@
+<% content_for :title, "Properties" %>
+<div class="flex items-center justify-between gap-4">
+  <h1 class="text-2xl font-bold tracking-tight">Properties</h1>
+  <%= link_to "Add property", new_property_path, class: "btn-primary" if policy(Property).create? %>
+</div>
+
+<% if @properties.empty? %>
+  <div class="card mt-8 text-center">
+    <p class="text-slate-600">No properties yet.</p>
+  </div>
+<% else %>
+  <div class="mt-8 grid gap-4 sm:grid-cols-2">
+    <% @properties.each do |property| %>
+      <%= link_to property, class: "card block hover:ring-brand-500" do %>
+        <div class="flex items-center gap-2">
+          <%= property_dot(property, size: "h-3 w-3") %>
+          <h2 class="font-semibold"><%= property.name %></h2>
+        </div>
+        <% if property.address.present? %><p class="mt-1 text-sm text-slate-500"><%= property.address %></p><% end %>
+        <dl class="mt-4 grid grid-cols-2 gap-2 text-sm">
+          <div>
+            <dt class="text-slate-500">Next turnover</dt>
+            <dd class="font-medium"><%= (t = property.next_turnover) ? day_label(t.date) : "None scheduled" %></dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">Calendar</dt>
+            <dd class="font-medium">
+              <% if property.calendar_feeds.empty? %>
+                <span class="text-amber-700">Not connected</span>
+              <% elsif property.calendar_feeds.all?(&:healthy?) %>
+                <span class="text-emerald-700">Synced</span>
+              <% else %>
+                <span class="text-red-700">Sync problem</span>
+              <% end %>
+            </dd>
+          </div>
+        </dl>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,11 @@
+<li class="flex items-center gap-3 px-4 py-3">
+  <%= property_dot(turnover.property) %>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <p class="truncate font-medium"><%= turnover.property.name %></p>
+      <%= same_day_badge if turnover.same_day? %>
+    </div>
+    <p class="text-sm text-slate-500"><%= turnover_window(turnover) %><% if turnover.cleaning_org %> · <%= turnover.cleaning_org.name %><% end %></p>
+  </div>
+  <%= status_badge(turnover) %>
+</li>

@@ -1,0 +1,13 @@
+<% content_for :title, "Edit #{@property.name}" %>
+<div class="mx-auto max-w-lg">
+  <h1 class="mb-6 text-2xl font-bold tracking-tight">Edit <%= @property.name %></h1>
+  <%= render "form", property: @property %>
+
+  <% if policy(@property).destroy? %>
+    <div class="mt-10 border-t border-slate-200 pt-6">
+      <h2 class="font-semibold">Archive this property</h2>
+      <p class="mt-1 text-sm text-slate-600">Stops syncing its calendar and hides it from your lists. Past turnovers are kept.</p>
+      <%= button_to "Archive property", @property, method: :delete, class: "btn-secondary mt-3 text-red-700", form: { data: { turbo_confirm: "Archive #{@property.name}?" } } %>
+    </div>
+  <% end %>
+</div>
